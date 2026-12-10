@@ -2,6 +2,8 @@ name: CI
 
 # A branch is checked when its pull request is open (the pull_request event also fires on every
 # push to that branch), so a topic runs once and a branch without a pull request does not run.
+# Four jobs run side by side, one per group of `scripts/ci.mjs`: wall time is the slowest job.
+# `node_modules` comes from a cache keyed on the lockfile; `npm ci` runs only when it changes.
 on:
   pull_request:
   workflow_dispatch:
@@ -10,17 +12,53 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
+env:
+  HUSKY: '0'
+  NPM_CONFIG_AUDIT: 'false'
+  NPM_CONFIG_FUND: 'false'
+
 jobs:
-  ci:
+  static:
+    name: format, lint, types
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
+      - run: node scripts/ci.mjs static
+
+  unit:
+    name: unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: node scripts/ci.mjs unit
+
+  e2e:
+    name: build, browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      E2E_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: node scripts/ci.mjs e2e
+
+  rust:
+    name: storage crate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-        working-directory: app
-      - run: npm run ci
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - run: node scripts/ci.mjs rust

@@ -1,5 +1,5 @@
 import type { PriorityGroup, Task } from '@oriane/domain'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import PriorityGroupList from '../PriorityGroupList.vue'
@@ -64,6 +64,7 @@ describe('PriorityGroupList', () => {
     const wrapper = mountGroup(group([task('a'), task('b'), task('c')]))
     const menus = wrapper.findAll('button[aria-haspopup="menu"]')
     await menus[1]?.trigger('click')
+    await flushPromises()
     const labels = wrapper.findAll('[role="menuitem"]').map((i) => i.text())
     expect(labels).toContain('Monter')
     expect(labels).toContain('Descendre')

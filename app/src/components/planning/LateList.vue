@@ -3,6 +3,7 @@ import { plural, type ISODate, type PlacedTask } from '@oriane/domain'
 import { History } from 'lucide-vue-next'
 import { computed } from 'vue'
 import CounterBadge from '@/components/ui/CounterBadge.vue'
+import { useProgressiveList } from '@/composables/useProgressiveList'
 import PlannedCard from './PlannedCard.vue'
 import { LATE_LABEL } from './slots'
 
@@ -23,6 +24,7 @@ const {
   layout?: 'stack' | 'wrap'
 }>()
 const tasks = computed(() => items.map((p) => p.task))
+const shown = useProgressiveList(() => items)
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const tasks = computed(() => items.map((p) => p.task))
     </p>
     <div class="late-list__cards" :class="`late-list__cards--${layout}`">
       <PlannedCard
-        v-for="p in items"
+        v-for="p in shown"
         :key="p.task.id"
         :task="p.task"
         :place="{ date, slot: p.task.slot }"

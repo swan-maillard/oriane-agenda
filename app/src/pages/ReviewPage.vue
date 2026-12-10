@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { startOfWeek, type ISODate, type TaskEvent } from '@oriane/domain'
-import { computed, onMounted, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import ReviewCounter from '@/components/review/ReviewCounter.vue'
 import ReviewHistory from '@/components/review/ReviewHistory.vue'
 import ReviewList from '@/components/review/ReviewList.vue'
@@ -20,7 +20,7 @@ const data = useDataStore()
 const today = computed(() => data.ctx().today)
 const current = computed(() => startOfWeek(today.value))
 const weekStart = ref<ISODate>(current.value)
-const events = ref<TaskEvent[]>([])
+const events = shallowRef<TaskEvent[]>([])
 const loading = ref(true)
 const failure = ref('')
 const opened = ref<CounterKey | null>(null)

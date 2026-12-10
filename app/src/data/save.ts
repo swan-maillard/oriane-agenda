@@ -55,7 +55,7 @@ export function resetSave(): void {
   writing = null
 }
 
-/** Flushes when the window hides or closes, and before Electron quits. */
+/** Flushes when the window hides or closes, and before the desktop app quits. */
 export function installSaveFlush(): () => void {
   const onHide = (): void => {
     if (document.visibilityState === 'hidden') void flushSave()

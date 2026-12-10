@@ -2,9 +2,10 @@
 import { plural, type Task } from '@oriane/domain'
 import { useId } from 'vue'
 import CounterBadge from '@/components/ui/CounterBadge.vue'
+import { useProgressiveList } from '@/composables/useProgressiveList'
 import ListTaskCard from './ListTaskCard.vue'
 
-defineProps<{
+const props = defineProps<{
   title: string
   tasks: readonly Task[]
   /** Show each card's planned date (follow-ups); off when the heading already says the day. */
@@ -20,6 +21,7 @@ defineProps<{
   columns?: boolean
 }>()
 const headingId = useId()
+const shown = useProgressiveList(() => props.tasks)
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const headingId = useId()
     </h2>
     <p v-if="tasks.length === 0" class="task-group__empty">{{ empty }}</p>
     <ul v-else class="task-group__list" :class="{ 'task-group__list--columns': columns }">
-      <li v-for="task in tasks" :key="task.id">
+      <li v-for="task in shown" :key="task.id">
         <ListTaskCard
           :task="task"
           :show-planned-date="showDate"

@@ -2,7 +2,7 @@ import type { AgendaDesktop } from './desktop'
 
 export type BackupInfo = Awaited<ReturnType<AgendaDesktop['listBackups']>>[number]
 
-/** Where the data file and its copies live: Electron, the browser, or memory (tests). */
+/** Where the data file and its copies live: the desktop app, the browser, or memory (tests). */
 export interface Storage {
   readonly kind: 'desktop' | 'browser' | 'memory'
   read(): Promise<string | null>

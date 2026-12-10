@@ -4,8 +4,6 @@ Un fichier, une ligne.
 
 ## Fonctionnel — ce que fait chaque écran, pour l'utilisatrice
 
-Écrit au lot S10 du [plan](plans/v1/PLAN.md), un fichier par module dans `functional/`.
-
 - [Planning](functional/planning.md) — semaine, jour, liste, mois, À planifier, déplacer une tâche
 - [Les tâches](functional/tasks.md) — créer, la fiche, suivre, reporter, terminer, répéter
 - [Les listes](functional/lists.md) — Priorités, Suivis, Catégories, Tâches terminées
@@ -18,8 +16,8 @@ Un fichier, une ligne.
 
 ## Technique
 
-- [Architecture](technical/architecture.md) — Electron, le fichier, le flux des données, la sécurité
-- [Application de bureau](technical/desktop.md) — Electron : structure, IPC, sécurité, paquet
+- [Architecture](technical/architecture.md) — Tauri, le fichier, le flux des données, la sécurité
+- [Application de bureau](technical/desktop.md) — Tauri : structure, commandes, sécurité, paquet
 - [Modèle de données](technical/data-model.md) — entités, historique, fichier et commandes
 - [Domaine](technical/domain.md) — les règles métier en TypeScript, conventions, pièges
 - [Système de design](technical/design-system.md) — tokens, composants, contrastes mesurés, pièges CSS
@@ -27,7 +25,7 @@ Un fichier, une ligne.
 - [Accessibilité](technical/accessibility.md) — le niveau attendu et ses règles
 - [Rédaction](technical/writing.md) — les règles des textes affichés et le vocabulaire
 - [Références](references/) — Apple HIG, Material 3, RGAA 4.1, DSFR, Google style, FALC, NN/g,
-  web.dev, Electron, copiés pour une lecture hors ligne
+  web.dev, copiés pour une lecture hors ligne
 
 ## Exploitation
 
@@ -37,15 +35,20 @@ Un fichier, une ligne.
 
 ## Développement
 
+- [Travailler sur le projet](development/workflow.md) — prérequis, commandes, commits, hooks, CI
+- [Tests](development/tests.md) — niveaux, règles, les huit parcours, mesures de performance
 - [Recette d'une interface](development/qa.md) — mesurer, regarder zoomé, interagir, noter
 
 ## Décisions
 
-- [Application de bureau, fichier local](decisions/2026-12-10-desktop-app-local-file.md) — Electron,
-  un fichier JSON, code PIN, copies quotidiennes, ce qui sort de la v1
+- [Application de bureau, fichier local](decisions/2026-12-10-desktop-app-local-file.md) —
+  application de bureau, un fichier JSON, code PIN, copies quotidiennes, ce qui sort de la v1
 - [Mises à jour automatiques](decisions/2026-12-10-auto-updates.md) — installateur par
   utilisateur, GitHub Releases, Internet pour les mises à jour seulement
+- [Tauri 2 remplace Electron](decisions/2026-12-10-tauri.md) — WebView2 du système, mises à jour
+  signées, passage depuis la 1.0.0
 
 ## Plans
 
-- [Version 1](plans/v1/PLAN.md) — lots, matrice de couverture du cahier des charges, recette
+- [Version 1](plans/v1/PLAN.md) — décisions de la propriétaire, lots, matrices de couverture et
+  de recette

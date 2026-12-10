@@ -1,5 +1,6 @@
-import { desktopStorage } from './electron'
+import { desktopStorage } from './bridge'
 import { keyedStorage, memoryStore } from './keyed'
+import { desktopBridge } from './tauri'
 import type { Storage } from './types'
 
 export type { BackupInfo, Storage } from './types'
@@ -7,10 +8,11 @@ export { DATA_KEY } from './keyed'
 
 let current: Storage | null = null
 
-/** Electron when its bridge is there, else the browser's `localStorage` (dev, e2e). */
+/** The desktop app when its bridge is there, else the browser's `localStorage` (dev, e2e). */
 export function getStorage(): Storage {
-  current ??= window.agendaDesktop
-    ? desktopStorage(window.agendaDesktop)
+  const bridge = desktopBridge()
+  current ??= bridge
+    ? desktopStorage(bridge)
     : keyedStorage('browser', window.localStorage, 'Stockage du navigateur')
   return current
 }

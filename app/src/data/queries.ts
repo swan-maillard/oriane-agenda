@@ -85,6 +85,6 @@ export const backups = {
   },
   folder: (): Promise<string> => getStorage().backupFolder(),
   openFolder: (): Promise<void> => getStorage().openBackupFolder(),
-  /** Native dialog; Electron remembers the folder (`config.json`), the file never names it. */
+  /** Native dialog; the shell remembers the folder (`config.json`), the file never names it. */
   chooseFolder: (): Promise<string | null> => getStorage().chooseBackupFolder(),
 }

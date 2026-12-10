@@ -131,10 +131,17 @@ export function buildCounters(
   const byId = new Map(tasks.map((t) => [t.id, t]))
   const start = startOfWeek(weekStart)
   const end = addDays(start, 6)
+  const byTask = new Map<string, TaskEvent[]>()
+  for (const e of events) {
+    if (e.undone) continue
+    const list = byTask.get(e.taskId)
+    if (list) list.push(e)
+    else byTask.set(e.taskId, [e])
+  }
   /** Dates of the task's events matching `keep` in the week, oldest first. */
   const datesOf = (id: string, keep: (e: TaskEvent) => boolean): ISODate[] =>
-    events
-      .filter((e) => e.taskId === id && !e.undone && keep(e))
+    (byTask.get(id) ?? [])
+      .filter(keep)
       .map((e) => dateOfInstant(e.at))
       .filter((d) => d >= start && d <= end)
       .sort()

@@ -8,16 +8,16 @@ Une règle plus stricte qu'AA (cibles de 44 px, AAA) ne s'applique jamais au dé
 ## Contrôles automatiques
 
 - `eslint-plugin-vuejs-accessibility` dans le lint, règles recommandées.
-- axe dans le parcours des pages (Playwright) : chaque route échoue sur une violation sérieuse ou
-  critique.
+- axe dans chaque parcours Playwright, sur chaque écran atteint : une violation sérieuse ou
+  critique le fait échouer ([tests](../development/tests.md)).
 
 ## Règles
 
 - **Éléments sémantiques** (`button`, `a`, `input`, `label`, `nav`, `main`, `dialog`) plutôt que
   `div role="…"`. Un seul `h1` par écran ; chaque route a un titre d'onglet ; un lien « Aller au
   contenu » ; après une navigation, le focus va au titre de l'écran.
-- **Clavier partout** : ordre du DOM = ordre visuel ; focus visible (anneau de 2 px en `outline`,
-  contraste 3:1 contre le fond) ; jamais `outline: none` sans remplaçant. Un panneau replié est en
+- **Clavier partout** : ordre du DOM = ordre visuel ; focus visible (contraste 3:1 contre le
+  fond) ; jamais `outline: none` sans remplaçant. Un panneau replié est en
   `visibility: hidden` pour que ses contrôles sortent de l'ordre de tabulation.
 - **Glisser-déposer** (WCAG 2.5.1, RGAA 13.10) : chaque déplacement a un équivalent à un seul
   point, par le bouton de report ou le menu de la case (« Déplacer vers… ») ; au clavier, une case
@@ -30,9 +30,8 @@ Une règle plus stricte qu'AA (cibles de 44 px, AAA) ne s'applique jamais au dé
   focus ou le survol (RGAA 13.1).
 - **Couleur jamais seule** : priorité, statut, retard et échéance portent une icône ou un texte
   (nom accessible) en plus de la couleur, dans les trois modes de coloration.
-- **Contraste** : texte ≥ 4,5:1, grand texte et contrôles ≥ 3:1, mesurés sur les fonds pastel
-  réels. Le texte principal `#51464A` sur crème fait 9:1 ; un texte secondaire ne descend pas sous
-  4,5:1.
+- **Contraste** : texte ≥ 4,5:1, grand texte et contrôles ≥ 3:1, mesurés sur les fonds réels
+  ([mesures](design-system.md#couleurs-contraste-mesuré-wcag-21)).
 - **Cibles** : 24 × 24 px au moins ; une petite icône a une zone de clic élargie invisible.
 - **Formulaires** (DSFR, RGAA 11) : un `label` visible par champ, l'obligatoire signalé dans le
   libellé, l'erreur reliée au champ par `aria-describedby`, le bouton d'envoi toujours actif.

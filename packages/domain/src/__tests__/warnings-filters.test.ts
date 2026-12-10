@@ -6,6 +6,7 @@ import {
   filterTasks,
   matchesFilters,
   normalizeText,
+  prepareSearch,
   searchText,
 } from '../filters'
 import { leaveDeadlineWarnings, planningWarnings } from '../warnings'
@@ -198,5 +199,35 @@ describe('§7.11 search and combinable filters', () => {
     expect(searchText(task(), 'x', { today: TODAY, categories })).toBe(false)
     expect(matchesFilters(t, { ...emptyFilters(), text: 'lefèvre' }, ctx)).toBe(true)
     expect(normalizeText(' Élève  À ')).toBe('eleve a')
+  })
+
+  it('sees a replaced task and a new list of events, its texts being cached by identity', () => {
+    const t = task({ id: 'c', title: 'Convention' })
+    const events = [
+      event({ taskId: 'c', type: 'comment', at: '2026-12-01T08:00:00Z', comment: 'premier envoi' }),
+    ]
+    expect(searchText(t, 'premier', { today: TODAY, categories, events })).toBe(true)
+    expect(searchText(t, 'rappel', { today: TODAY, categories, events })).toBe(false)
+    const more = [
+      ...events,
+      event({ taskId: 'c', type: 'comment', at: '2026-12-02T08:00:00Z', comment: 'Rappel envoyé' }),
+    ]
+    expect(searchText(t, 'rappel', { today: TODAY, categories, events: more })).toBe(true)
+    expect(searchText({ ...t, title: 'Avenant' }, 'avenant', { today: TODAY, categories })).toBe(
+      true,
+    )
+    expect(searchText(t, 'avenant', { today: TODAY, categories })).toBe(false)
+  })
+
+  it('finds the same tasks once the caches are prepared ahead', () => {
+    const t = task({ id: 'p', title: 'Jury' })
+    const events = [
+      event({ taskId: 'p', type: 'comment', at: '2026-12-01T08:00:00Z', comment: '' }),
+      event({ taskId: 'p', type: 'comment', at: '2026-12-02T08:00:00Z', comment: 'Salle B12' }),
+    ]
+    prepareSearch([t], events)
+    expect(searchText(t, 'jury salle', { today: TODAY, categories, events })).toBe(true)
+    expect(searchText(t, 'b12', { today: TODAY, categories, events })).toBe(true)
+    expect(searchText(t, 'amphi', { today: TODAY, categories, events })).toBe(false)
   })
 })

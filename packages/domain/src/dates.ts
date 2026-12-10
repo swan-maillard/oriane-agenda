@@ -93,10 +93,17 @@ export function eachDay(from: ISODate, to: ISODate): ISODate[] {
   return out
 }
 
-const partsCache = new Map<string, Intl.DateTimeFormat>()
+const formats = new Map<string, Intl.DateTimeFormat>()
+const QUARTER = 900_000
+// Zone offset (ms) per quarter hour: offsets only change on a quarter hour, and formatToParts
+// is slow enough to dominate the review on a year of history.
+const offsets = new Map<string, number>()
 
-function zoneParts(now: Date, timeZone: string): Record<string, string> {
-  let fmt = partsCache.get(timeZone)
+function offsetAt(ms: number, timeZone: string): number {
+  const key = `${timeZone}|${Math.floor(ms / QUARTER)}`
+  let offset = offsets.get(key)
+  if (offset !== undefined) return offset
+  let fmt = formats.get(timeZone)
   if (!fmt) {
     fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone,
@@ -107,11 +114,28 @@ function zoneParts(now: Date, timeZone: string): Record<string, string> {
       minute: '2-digit',
       hourCycle: 'h23',
     })
-    partsCache.set(timeZone, fmt)
+    formats.set(timeZone, fmt)
   }
-  const out: Record<string, string> = {}
-  for (const p of fmt.formatToParts(now)) out[p.type] = p.value
-  return out
+  const at = Math.floor(ms / QUARTER) * QUARTER
+  const p: Record<string, number> = {}
+  for (const part of fmt.formatToParts(new Date(at))) p[part.type] = Number(part.value)
+  offset = Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!) - at
+  if (offsets.size > 50_000) offsets.clear()
+  offsets.set(key, offset)
+  return offset
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function zoneParts(now: Date, timeZone: string): Record<string, string> {
+  const local = new Date(now.getTime() + offsetAt(now.getTime(), timeZone))
+  return {
+    year: String(local.getUTCFullYear()),
+    month: pad(local.getUTCMonth() + 1),
+    day: pad(local.getUTCDate()),
+    hour: pad(local.getUTCHours()),
+    minute: pad(local.getUTCMinutes()),
+  }
 }
 
 /** The calendar date of an instant in a time zone (Paris by default). */

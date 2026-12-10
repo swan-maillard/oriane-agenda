@@ -13,3 +13,4 @@ playwright-report/
 ui-captures/
 *.log
 .idea/
+.secrets/

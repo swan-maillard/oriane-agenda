@@ -8,6 +8,7 @@
 | Client     | Vitest, Vue Test Utils, happy-dom | `app/src/**/__tests__`          | composants, stores, file de commandes |
 | Scripts    | Vitest                            | `scripts/**/*.test.mjs`         | conventions, format des commits       |
 | Navigateur | Playwright + axe                  | `app/e2e`                       | huit parcours critiques au plus       |
+| Stockage   | `cargo test`                      | `desktop/storage/src`           | fichier, copies, contrôles d'entrée   |
 
 La pyramide reste large en bas : une logique se teste au niveau le plus bas où elle vit. Un
 parcours navigateur ne sert qu'à vérifier qu'un enchaînement d'écrans tient de bout en bout.
@@ -16,7 +17,8 @@ parcours navigateur ne sert qu'à vérifier qu'un enchaînement d'écrans tient 
 
 - `packages/domain` : couverture de 90 % ou plus sur chaque mesure (lignes, branches,
   fonctions, instructions) ; `npm test -w packages/domain` échoue en dessous.
-- Aucun test ne joint le réseau ni le vrai fichier de données : le stockage est en mémoire.
+- Aucun test ne joint le réseau ni le vrai fichier de données : le stockage est en mémoire (en
+  Rust, un dossier temporaire).
 - Aucun test ne dort et aucun ne lit l'heure réelle : l'instant courant est un paramètre, ou
   l'horloge est simulée (`vi.useFakeTimers`, `vi.setSystemTime`).
 - Un bogue : le test qui échoue d'abord, puis la correction.
@@ -48,6 +50,14 @@ journées) sont couvertes par `follow-up`, `postpone`, `urgent` et `unplanned`.
 npm test                         # scripts + tous les espaces de travail
 npm run test -w packages/domain  # un espace de travail
 npm run e2e                      # navigateur (construit l'application)
+npm run test:desktop             # crate Rust agenda-storage
+npm run perf -w app              # temps de réponse sur un an de données (hors CI)
 ```
 
-Les tests du navigateur utilisent le port `E2E_PORT` (4173 par défaut).
+Les tests du navigateur utilisent le port `E2E_PORT` (4173 par défaut ; 4209 pour `perf`).
+`app/perf` génère un agenda lourd et déterministe (3 000 tâches, 30 catégories, historique) et
+donne la médiane de cinq essais par mesure (`PERF_RUNS`, `PERF_OUT` pour garder le tableau).
+Chaque mesure attend d'abord que la page soit calme (300 ms sans tâche longue).
+`PERF_PROFILE=<dossier>` construit sans minifier et y écrit un profil CPU par action (premier
+essai) et `summary.txt`, les fonctions les plus coûteuses. À lancer avant et après un changement
+qui touche le store, une vue de liste ou la recherche.

@@ -8,7 +8,7 @@ et appelle une action.
 
 | Pièce | Rôle |
 |---|---|
-| `data/storage/` | l'interface `Storage` et ses trois adaptateurs : `electron.ts` (`window.agendaDesktop`, type dans `desktop.d.ts`), `keyed.ts` sur `localStorage` (navigateur : développement, e2e) ou sur une `Map` (tests) ; `getStorage()` choisit Electron si le pont existe |
+| `data/storage/` | l'interface `Storage` et ses trois adaptateurs : `bridge.ts` (`window.agendaDesktop`, type dans `desktop.d.ts`, créé par `tauri.ts` dans la fenêtre Tauri), `keyed.ts` sur `localStorage` (navigateur : développement, e2e) ou sur une `Map` (tests) ; `getStorage()` choisit le bureau si le pont existe |
 | `data/file.ts` | `AgendaFile`, `parseFile` (vérifie, complète les réglages, migrations par `version`), `UnreadableFileError` |
 | `data/upgrade.ts` | au chargement, copie `agenda-avant-mise-a-jour-….json` d'un fichier de `version` plus ancienne, avant sa conversion |
 | `stores/data.ts` | les listes, `settings`, `lock`, `status`, `lastSavedAt`, `saveError`, `backupStatus`, `ctx()`, `calendar` |
@@ -36,10 +36,10 @@ et appelle une action.
 
 1. L'action appelle le domaine ; une règle refusée rend `{ error }` et rien ne change.
 2. `dispatch` applique la commande en mémoire tout de suite et programme l'écriture.
-3. 300 ms après le dernier changement, le fichier entier est réécrit. Electron écrit dans
+3. 300 ms après le dernier changement, le fichier entier est réécrit. Le bureau (Rust) écrit dans
    `agenda.json.tmp` puis renomme. Échec : `saveError`, « Enregistrement impossible » dans la
    barre du haut, nouvel essai 10 s plus tard.
-4. Fenêtre cachée, `pagehide` ou fermeture d'Electron (`onBeforeQuit`) : `flushSave()` écrit tout
+4. Fenêtre cachée, `pagehide` ou fermeture du bureau (`onBeforeQuit`) : `flushSave()` écrit tout
    de suite ce qui attend.
 
 ## Annuler
@@ -49,11 +49,12 @@ les événements annulés.
 
 ## Sauvegardes
 
-- `backups.create()` : copie manuelle `agenda-AAAA-MM-JJ-HHmm.json`. Le dossier est celui qu'Electron
-  retient (`config.json`) ; Electron garde les 14 plus récentes (`settings.backup` n'y sert pas).
+- `backups.create()` : copie manuelle `agenda-AAAA-MM-JJ-HHmm.json`. Le dossier est celui que le
+  bureau retient (`config.json`) ; il garde les 14 plus récentes (`settings.backup` n'y sert
+  pas).
 - `backups.restore(name)` et `backups.import()` : la copie est lue et vérifiée, l'état actuel
   copié (`…-avant-restauration.json`), puis l'état remplacé et écrit. Le verrou actuel est gardé.
-- `backups.chooseFolder()` ne touche pas au fichier : Electron est seul à connaître le dossier,
+- `backups.chooseFolder()` ne touche pas au fichier : le bureau est seul à connaître le dossier,
   restaurer une vieille copie ne le déplace donc jamais.
 
 ## Le verrou
@@ -70,6 +71,10 @@ les événements annulés.
 - Un fichier illisible n'est jamais réécrit : `flushSave()` ne fait rien tant que `status` n'est
   pas `ready`. Ne pas contourner.
 - L'historique est en ajout seul : un événement de même `id` n'est pas ajouté deux fois.
+- Les listes du store (`tasks`, `events`, `categories`…) sont des `shallowRef` d'objets simples :
+  `applyCommand` remplace la liste et l'élément changé, jamais en place. Modifier un objet ou
+  faire `push` ne rafraîchit aucune vue et fausse la recherche, mise en cache par identité dans
+  le domaine (`searchText`). Mesurer avec `npm run perf -w app` avant et après.
 - Les occurrences purgées de la corbeille ne renaissent pas : la fenêtre de matérialisation est
   plus courte que 30 jours. Ne pas filtrer la corbeille hors de `data.tasks`.
 - Les occurrences à venir sont des aperçus (`virtualOccurrences`) hors du store. `useTaskActions`

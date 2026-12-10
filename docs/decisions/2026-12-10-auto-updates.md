@@ -1,5 +1,8 @@
 # Mises à jour automatiques depuis GitHub Releases
 
+Remplacée en partie par [Tauri 2](2026-12-10-tauri.md) : mises à jour signées par
+`tauri-plugin-updater`, installées par « Redémarrer » seulement, plus à la fermeture.
+
 **Contexte** — Remplacer à la main un `.exe` portable à chaque version est une corvée pour Oriane
 et laisse traîner d'anciennes versions. Les mises à jour doivent arriver seules, sans rien
 interrompre, sur un poste géré sans droits d'administrateur.

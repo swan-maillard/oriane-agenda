@@ -9,7 +9,7 @@ Le cahier des charges est [`specs.md`](specs.md) ; les consignes de travail sont
 
 ## Démarrer
 
-Prérequis : Node 24.
+Prérequis : Node 24 ; Rust stable pour l'application de bureau.
 
 ```bash
 npm ci

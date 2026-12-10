@@ -8,12 +8,19 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  workers: process.env.CI ? 4 : undefined,
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: { baseURL, trace: 'on-first-retry' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      // CI sets E2E_CHANNEL=chrome: the runner's own Chrome saves the browser download.
+      use: { ...devices['Desktop Chrome'], channel: process.env.E2E_CHANNEL },
+    },
+  ],
   webServer: [
     {
-      command: `npm run build && npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
+      command: `${process.env.E2E_PREBUILT ? '' : 'npm run build && '}npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
       url: baseURL,
       // Never reuse: another worktree may serve its own build on the same port.
       reuseExistingServer: false,

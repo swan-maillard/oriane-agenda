@@ -81,18 +81,71 @@ function eventText(e: TaskEvent): string {
   return [e.comment ?? '', ...values].join(' ')
 }
 
+// Caches by identity: tasks, events and their lists are replaced on change, never mutated.
+const ownText = new WeakMap<Task, string>()
+const historyText = new WeakMap<readonly TaskEvent[], Map<Uuid, string>>()
+
+function taskText(task: Task): string {
+  let text = ownText.get(task)
+  if (text === undefined) {
+    text = normalizeText(
+      [task.title, task.description, ...task.subtasks.map((s) => s.title)].join(' '),
+    )
+    ownText.set(task, text)
+  }
+  return text
+}
+
+const oneEventText = new WeakMap<TaskEvent, string>()
+
+/** Normalised history text of every task, built once per list from each event's cached text. */
+function historyOf(events: readonly TaskEvent[]): Map<Uuid, string> {
+  let byTask = historyText.get(events)
+  if (byTask === undefined) {
+    byTask = new Map<Uuid, string>()
+    for (const e of events) {
+      let text = oneEventText.get(e)
+      if (text === undefined) {
+        text = normalizeText(eventText(e))
+        oneEventText.set(e, text)
+      }
+      if (!text) continue
+      const before = byTask.get(e.taskId)
+      byTask.set(e.taskId, before ? `${before} ${text}` : text)
+    }
+    historyText.set(events, byTask)
+  }
+  return byTask
+}
+
+/** Fills the search caches ahead of the first search (idle time after loading). */
+export function prepareSearch(tasks: readonly Task[], events: readonly TaskEvent[]): void {
+  historyOf(events)
+  for (const task of tasks) taskText(task)
+}
+
+const normalized = new Map<string, string>()
+
+/** `normalizeText`, remembered for the few strings asked again for each task (query, category). */
+function normalizedOnce(s: string): string {
+  let out = normalized.get(s)
+  if (out === undefined) {
+    if (normalized.size > 1000) normalized.clear()
+    out = normalizeText(s)
+    normalized.set(s, out)
+  }
+  return out
+}
+
 /** §7.11 search: title, description, category, subtasks, comments, history; all words match. */
 export function searchText(task: Task, query: string, ctx: FilterContext): boolean {
-  const words = normalizeText(query).split(' ').filter(Boolean)
+  const words = normalizedOnce(query).split(' ').filter(Boolean)
   if (words.length === 0) return true
-  const category = ctx.categories.find((c) => c.id === task.categoryId)?.name ?? ''
-  const history = (ctx.events ?? []).filter((e) => e.taskId === task.id).map(eventText)
-  const haystack = normalizeText(
-    [task.title, task.description, category, ...task.subtasks.map((s) => s.title), ...history].join(
-      ' ',
-    ),
-  )
-  return words.every((w) => haystack.includes(w))
+  const category = normalizedOnce(ctx.categories.find((c) => c.id === task.categoryId)?.name ?? '')
+  const history = ctx.events?.length ? (historyOf(ctx.events).get(task.id) ?? '') : ''
+  const own = taskText(task)
+  // Words hold no space, so matching each part is the same as matching the parts joined.
+  return words.every((w) => own.includes(w) || category.includes(w) || history.includes(w))
 }
 
 export function matchesFilters(task: Task, f: TaskFilters, ctx: FilterContext): boolean {

@@ -11,7 +11,7 @@ import type {
   TaskEvent,
 } from '@oriane/domain'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import {
   emptyFile,
   FILE_VERSION,
@@ -40,13 +40,15 @@ const UPGRADE_COPY_FAILED =
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 export const useDataStore = defineStore('data', () => {
-  const tasks = ref<Task[]>([])
-  const events = ref<TaskEvent[]>([])
-  const categories = ref<Category[]>([])
-  const recurrences = ref<Recurrence[]>([])
-  const absences = ref<Absence[]>([])
-  const resources = ref<ResourceLink[]>([])
-  const templates = ref<MessageTemplate[]>([])
+  // Shallow: thousands of tasks and events stay plain objects; `applyCommand` replaces a list
+  // (and a changed item) instead of mutating it, which is what triggers the views.
+  const tasks = shallowRef<Task[]>([])
+  const events = shallowRef<TaskEvent[]>([])
+  const categories = shallowRef<Category[]>([])
+  const recurrences = shallowRef<Recurrence[]>([])
+  const absences = shallowRef<Absence[]>([])
+  const resources = shallowRef<ResourceLink[]>([])
+  const templates = shallowRef<MessageTemplate[]>([])
   const settings = ref<Settings>(structuredClone(defaultSettings))
   const lock = ref<LockRecord | null>(null)
   const backupStatus = ref<BackupStatus>({ lastBackupAt: null, lastError: null })

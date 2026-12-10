@@ -12,6 +12,7 @@ const SKIPPED_DIRS = new Set([
   'dist',
   'vendor',
   'coverage',
+  'target',
 ])
 
 // Docs announced by existing links and not written yet: delete each entry once its file exists.

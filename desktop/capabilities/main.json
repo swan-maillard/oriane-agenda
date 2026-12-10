@@ -1,0 +1,26 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The app's own commands and its two events; no plugin is reachable from the page.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-read-data",
+    "allow-write-data",
+    "allow-list-backups",
+    "allow-write-backup",
+    "allow-read-backup",
+    "allow-backup-folder",
+    "allow-choose-backup-folder",
+    "allow-open-backup-folder",
+    "allow-import-file",
+    "allow-open-external",
+    "allow-before-quit-register",
+    "allow-before-quit-done",
+    "allow-app-version",
+    "allow-update-ready-version",
+    "allow-restart-to-update",
+    "allow-zoom-step"
+  ]
+}

@@ -1,13 +1,14 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { colorKeyFor } from '@/styles/palette'
 import TaskCard from '../TaskCard.vue'
 
 const LONG = 'Relancer les enseignants pour les notes du semestre et préparer le jury de diplôme'
 
-const mountCard = (props: Record<string, unknown> = {}) =>
+const mountCard = (props: Record<string, unknown> = {}, options: { attachTo?: Element } = {}) =>
   mount(TaskCard, {
     props: { title: LONG, status: 'todo', priority: 'urgent', colorKey: 'lilas', ...props },
+    ...options,
   })
 
 describe('TaskCard', () => {
@@ -89,6 +90,7 @@ describe('TaskCard', () => {
   it('émet more pour une entrée ajoutée au menu', async () => {
     const wrapper = mountCard({ moreItems: [{ id: 'duplicate', label: 'Dupliquer' }] })
     await wrapper.get('button[aria-haspopup="menu"]').trigger('click')
+    await flushPromises()
     await wrapper.findAll('[role="menuitem"]').at(-1)?.trigger('click')
     expect(wrapper.emitted('more')?.[0]).toEqual(['duplicate'])
   })
@@ -101,5 +103,54 @@ describe('colorKeyFor', () => {
     expect(colorKeyFor('priority', task)).toBe('vert-menthe')
     expect(colorKeyFor('status', task)).toBe('lilas')
     expect(colorKeyFor('category', { ...task, categoryColor: null })).toBe('neutre')
+  })
+
+  describe('actions montées au premier survol ou focus', () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    const real = (w: ReturnType<typeof mountCard>) => w.findAll('.task-card__actions .icon-button')
+    const names = (w: ReturnType<typeof mountCard>) =>
+      w.findAll('.task-card__actions button').map((b) => b.attributes('aria-label'))
+
+    it('garde au repos des boutons simples, mêmes noms et même ordre', () => {
+      const wrapper = mountCard()
+      expect(real(wrapper)).toHaveLength(0)
+      expect(names(wrapper)).toEqual(['Reporter', 'Suivre', `Actions : ${LONG}`])
+      expect(wrapper.get('button[aria-haspopup="menu"]').attributes('aria-expanded')).toBe('false')
+    })
+
+    it('monte les actions au survol et les garde ensuite', async () => {
+      const wrapper = mountCard()
+      await wrapper.trigger('pointerenter')
+      expect(real(wrapper)).toHaveLength(2)
+      expect(wrapper.find('.popover-menu').exists()).toBe(true)
+      await wrapper.trigger('pointerleave')
+      expect(real(wrapper)).toHaveLength(2)
+    })
+
+    it('rend le focus au vrai bouton quand la tabulation arrive sur un bouton simple', async () => {
+      const wrapper = mountCard({}, { attachTo: document.body })
+      const stub = wrapper.get<HTMLButtonElement>('button[aria-haspopup="menu"]')
+      stub.element.focus()
+      await flushPromises()
+      expect(real(wrapper)).toHaveLength(2)
+      expect(document.activeElement).toBe(wrapper.get('.popover-menu__trigger').element)
+      expect(names(wrapper)).toEqual(['Reporter', 'Suivre', `Actions : ${LONG}`])
+      wrapper.unmount()
+    })
+
+    it('monte les actions dès le focus de la case à cocher', async () => {
+      const wrapper = mountCard({}, { attachTo: document.body })
+      wrapper.get<HTMLInputElement>('input[type="checkbox"]').element.focus()
+      await flushPromises()
+      expect(real(wrapper)).toHaveLength(2)
+      expect(document.activeElement).toBe(wrapper.get('input[type="checkbox"]').element)
+      wrapper.unmount()
+    })
+
+    it('les monte tout de suite sur un écran tactile', () => {
+      vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(hover: none)' }))
+      expect(real(mountCard())).toHaveLength(2)
+    })
   })
 })

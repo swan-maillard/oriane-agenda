@@ -23,6 +23,8 @@
     "src/**/*.vue",
     "vite.config.ts",
     "e2e/**/*.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "perf/**/*.ts",
+    "playwright.perf.config.ts"
   ]
 }

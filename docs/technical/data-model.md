@@ -125,14 +125,15 @@ terminées reçoivent les nouveaux champs. Les occurrences passées ne changent 
 }
 ```
 
-`startView` : `week`, `day`, `vertical` ou `month` (un réglage libre, sans migration).
-Les jours fériés sont ceux de métropole ; un ancien `holidayZone` est ignoré à la lecture.
+`startView` : `week`, `day`, `vertical` ou `month`. Les jours fériés sont ceux de métropole ; un
+`holidayZone` est retiré à la lecture.
 `autoLockMinutes` : `0` désactive le verrouillage. `backup.folder` et `backup.keep` ne
-servent pas : Electron retient le dossier (`config.json`) et garde 14 copies.
+servent pas : le bureau retient le dossier (`config.json`) et garde 14 copies.
 
 ## Le fichier de données
 
-Un seul document JSON, `agenda.json` :
+Un seul document JSON, `%APPDATA%\Agenda d'Oriane\agenda.json`, écrit par la crate
+`agenda-storage` ([bureau](desktop.md#flux-et-fichiers)) :
 
 ```json
 {
@@ -153,9 +154,8 @@ sans `version`, d'une version plus récente ou dont une liste n'est pas un table
 il n'est jamais réécrit.
 
 Les tâches dans la corbeille depuis plus de 30 jours sont retirées au démarrage, avec leur
-historique. Une copie de
-sauvegarde est ce même fichier, nommé `agenda-AAAA-MM-JJ.json` (`-HHmm` en plus pour une copie
-manuelle).
+historique. Une copie de sauvegarde est ce même fichier, nommé `agenda-AAAA-MM-JJ.json` (`-HHmm`
+en plus pour une copie manuelle).
 
 ### Commandes
 

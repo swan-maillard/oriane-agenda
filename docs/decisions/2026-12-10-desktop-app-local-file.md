@@ -1,7 +1,7 @@
 # Une application de bureau, un fichier de données sur l'ordinateur de travail
 
-Le `.exe` portable et l'absence de tout accès à Internet sont remplacés par
-[les mises à jour automatiques](2026-12-10-auto-updates.md).
+Remplacée en partie : Electron par [Tauri 2](2026-12-10-tauri.md), le `.exe` portable hors ligne
+par [les mises à jour automatiques](2026-12-10-auto-updates.md).
 
 **Contexte** — L'agenda sert au travail et ne doit vivre que sur l'ordinateur de travail
 d'Oriane (Windows), sans lien avec Internet. Un serveur, une base MySQL ou un hébergement

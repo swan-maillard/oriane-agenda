@@ -6,6 +6,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import CounterBadge from '@/components/ui/CounterBadge.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import type { MenuItem } from '@/components/ui/menuItem'
+import { useProgressiveList } from '@/composables/useProgressiveList'
 import ListTaskCard from './ListTaskCard.vue'
 import { useDragReorder } from './useDragReorder'
 
@@ -26,6 +27,7 @@ const emit = defineEmits<{ reorder: [id: string, toIndex: number]; reset: [] }>(
 const headingId = useId()
 // The automatic order puts late tasks first (§5.3); the header says how many there are.
 const late = computed(() => group.tasks.filter((t) => isLate(t, today)).length)
+const shown = useProgressiveList(() => group.tasks)
 const list = useTemplateRef<HTMLElement>('list')
 const announcement = ref('')
 
@@ -84,7 +86,7 @@ function onMore(action: string, index: number) {
     <p v-if="group.count === 0" class="priority-group__empty">{{ EMPTY[group.priority] }}</p>
     <ul v-else ref="list" class="priority-group__list">
       <li
-        v-for="(task, index) in group.tasks"
+        v-for="(task, index) in shown"
         :key="task.id"
         class="priority-row"
         :class="{

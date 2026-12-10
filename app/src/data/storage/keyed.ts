@@ -12,7 +12,7 @@ const INDEX_KEY = 'agenda.backups'
 const backupKey = (name: string): string => `agenda.backup.${name}`
 const newestFirst = (a: BackupInfo, b: BackupInfo): number => b.savedAt.localeCompare(a.savedAt)
 
-/** `settings.backup.keep` of the data file, read the way the Electron side reads it. */
+/** `settings.backup.keep` of the data file, read the way the desktop shell reads it. */
 export function keepOf(json: string | null): number {
   try {
     const keep = (JSON.parse(json ?? '') as { settings?: { backup?: { keep?: unknown } } }).settings
@@ -23,7 +23,7 @@ export function keepOf(json: string | null): number {
   }
 }
 
-/** Same behaviour as the Electron side, over string keys (`localStorage` or memory). */
+/** Same behaviour as the desktop shell, over string keys (`localStorage` or memory). */
 export function keyedStorage(
   kind: 'browser' | 'memory',
   store: KeyValue,

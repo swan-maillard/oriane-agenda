@@ -8,8 +8,8 @@ télécharger ses nouvelles versions.
 
 1. Téléchargez `Agenda-Oriane-Setup-<version>.exe` sur la page des versions :
    <https://github.com/swan-maillard/oriane-agenda/releases> (la plus récente, en haut).
-2. Double-cliquez sur le fichier. L'agenda s'installe en quelques secondes, sans question, et
-   s'ouvre. Un raccourci est créé sur le bureau et dans le menu Démarrer.
+2. Double-cliquez sur le fichier et suivez les étapes de l'installateur, puis ouvrez l'agenda.
+   Un raccourci est créé sur le bureau et dans le menu Démarrer.
 3. Si Windows affiche « Windows a protégé votre ordinateur » : cliquez sur « Informations
    complémentaires », puis sur « Exécuter quand même ». Cela arrive parce que le fichier n'est
    pas signé. Vérifiez qu'il vient bien de la page des versions ci-dessus.
@@ -17,17 +17,13 @@ télécharger ses nouvelles versions.
    règle de votre établissement : demandez à votre service informatique d'autoriser
    `Agenda-Oriane-Setup-<version>.exe`.
 
-Vous utilisiez l'ancien fichier `Agenda-Oriane.exe` ? Fermez-le, installez la nouvelle version :
-elle retrouve vos données. Vous pouvez ensuite supprimer l'ancien fichier et son raccourci.
-
 ## Les mises à jour
 
 - L'agenda regarde s'il existe une nouvelle version peu après l'ouverture, puis toutes les six
   heures, et la télécharge sans rien vous demander.
 - Quand elle est prête, « Nouvelle version prête » apparaît en haut de l'écran. Cliquez sur
   « Redémarrer » : votre travail est enregistré, l'agenda se ferme, s'installe et se rouvre.
-- Vous pouvez aussi l'ignorer : la nouvelle version s'installe la prochaine fois que vous
-  quittez l'agenda.
+- Vous pouvez aussi l'ignorer : elle vous sera proposée de nouveau à la prochaine ouverture.
 - Sans Internet, ou si votre établissement bloque GitHub, rien ne s'affiche et l'agenda marche
   comme avant. Pour mettre à jour à la main, téléchargez le dernier
   `Agenda-Oriane-Setup-<version>.exe` sur la page des versions et lancez-le, agenda fermé.

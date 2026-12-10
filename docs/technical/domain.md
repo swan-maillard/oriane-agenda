@@ -22,6 +22,7 @@ npm run typecheck -w packages/domain
 | `warnings` | avertissements avant d'enregistrer une date (§9.2, 9.3, 9.6, 9.7) et échéances pendant un congé proche (§9.8) |
 | `recurrence`, `recurrence-edit` | occurrences, matérialisation, aperçus, modification des occurrences futures, suspension |
 | `review` | les quatre compteurs du bilan, retards à la clôture, lien du vendredi |
+| `absences` | contrôle d'un congé, tri, date de purge de la corbeille (30 jours) |
 | `filters`, `colors` | recherche et filtres combinés (§7.11), couleur d'une tâche selon le mode (§11.3) |
 
 ## Conventions
@@ -90,8 +91,8 @@ npm run typecheck -w packages/domain
   Lui passer toutes les tâches, corbeille comprise, sinon une occurrence supprimée revient.
 - **Doublons d'occurrences** : l'existence se vérifie par id et par le couple
   (`recurrenceId`, `occurrenceDate`) ; changer l'un des deux à la main crée un doublon.
-- **`lateAt`** a besoin de tous les événements des tâches depuis la fin de la semaine visée
-  (`GET /events?from=`), sinon un retard passé est mal reconstruit. Un événement qui change le
+- **`lateAt`** a besoin de tous les événements des tâches depuis la fin de la semaine visée,
+  sinon un retard passé est mal reconstruit. Un événement qui change le
   statut, la date prévue, la date limite ou la corbeille sans `data.from` fausse le bilan.
 - **Fuseau** : ne jamais tirer une date de `toISOString()` ; passer par `todayIn` ou
   `dateOfInstant`.

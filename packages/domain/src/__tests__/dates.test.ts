@@ -84,6 +84,28 @@ describe('dates: calendar arithmetic without time zone shifts', () => {
     expect(timeIn(new Date('2026-12-11T14:05:00Z'))).toEqual({ hour: 15, minute: 5 })
     expect(todayIn(new Date('2026-12-10T23:30:00Z'), 'UTC')).toBe('2026-12-10')
   })
+
+  it('matches Intl minute by minute across daylight saving changes', () => {
+    const cases: [string, string][] = [
+      ['Europe/Paris', '2026-03-29T00:00:00Z'],
+      ['Europe/Paris', '2026-10-25T00:00:00Z'],
+      ['America/St_Johns', '2026-11-01T04:00:00Z'],
+      ['Asia/Kathmandu', '2026-06-01T00:00:00Z'],
+    ]
+    for (const [zone, from] of cases) {
+      const fmt = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: zone,
+        dateStyle: 'short',
+        timeStyle: 'short',
+      })
+      for (let m = 0; m < 4 * 60; m += 7) {
+        const at = new Date(Date.parse(from) + m * 60_000)
+        const { hour, minute } = timeIn(at, zone)
+        const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+        expect(`${todayIn(at, zone)} ${time}`).toBe(fmt.format(at))
+      }
+    }
+  })
 })
 
 describe('format: French labels', () => {

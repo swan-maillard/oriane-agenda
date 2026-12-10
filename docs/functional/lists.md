@@ -62,5 +62,5 @@ de l'écran s'appliquent à chacun d'eux.
 ## Quand il n'y a rien à montrer
 
 Chaque écran explique ce qu'il attend et propose l'action utile (« Nouvelle tâche », « Effacer les
-filtres »). Pendant le chargement, des barres grises tiennent la place des cartes ; si le serveur
-ne répond pas, un bouton **Réessayer** apparaît.
+filtres »). Pendant le chargement, des barres grises tiennent la place des cartes ; si le
+chargement échoue, un bouton **Réessayer** apparaît.

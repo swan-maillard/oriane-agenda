@@ -83,7 +83,7 @@ describe('copies de sauvegarde', () => {
     expect(storage.map.get(DATA_KEY)).not.toBe('pas du json')
   })
 
-  it('laisse Electron seul maître du dossier : choisir un dossier ne touche pas aux réglages', async () => {
+  it('laisse le bureau seul maître du dossier : choisir un dossier ne touche pas aux réglages', async () => {
     const storage = setupData()
     const data = readyStore()
     vi.spyOn(storage, 'chooseBackupFolder').mockResolvedValue('D:\\Copies')

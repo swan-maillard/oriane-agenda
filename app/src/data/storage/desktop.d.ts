@@ -1,4 +1,4 @@
-/** What the Electron preload exposes; the main process does the file work. */
+/** What the desktop shell exposes (Tauri commands, `bridge.ts`); Rust does the file work. */
 export interface AgendaDesktop {
   /** Content of agenda.json, `null` when there is none yet. */
   readData(): Promise<string | null>
@@ -17,7 +17,7 @@ export interface AgendaDesktop {
   importFile(): Promise<string | null>
   /** http(s) links only, in the default browser. */
   openExternal(url: string): Promise<void>
-  /** The main process waits for `cb` before closing the window. */
+  /** The shell waits for `cb` (5 s at most) before closing the window. */
   onBeforeQuit(cb: () => Promise<void>): void
   /** `desktop/package.json` version. */
   appVersion(): Promise<string>

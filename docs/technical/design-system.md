@@ -34,7 +34,7 @@ composants n'utilisent que les propriétés ci-dessous.
 | `--color-text` | #51464A | texte | ≥ 6,42:1 sur tout fond |
 | `--color-text-muted` | #66585E | texte secondaire | ≥ 4,78:1 sur chaque pastel, 6,60:1 sur crème |
 | `--color-border-control` | #9C8590 | bord des champs, cases à cocher | 3,34:1 crème, 3,10:1 menu |
-| `--color-focus` | #A8467A | anneau de focus | ≥ 3,90:1 sur tout fond |
+| `--color-focus` | #A8467A | anneau de focus (2 px, `outline`) | ≥ 3,90:1 sur tout fond |
 | `--color-hairline` | #EFE3DC | séparateurs décoratifs | — |
 | `--color-surface-raised` | #FFFEFA | champs, menus, bandeau | — |
 | `--color-danger-line` | #EBA7AE | contour rouge pastel (date limite dépassée) | décoratif, l'icône porte le sens |
@@ -84,10 +84,9 @@ vers l'ambre et le vert frais pour ne jamais paraître kaki.
 
 ### Police
 
-Nunito (variable, `@fontsource-variable/nunito`, licence OFL), servie par l'application et
-précachée : aucune requête externe. Humaniste arrondie, douce sans être enfantine, grande hauteur
-d'x lisible à 13–15 px, accents français complets, chiffres tabulaires (`tabular-nums` sur
-`body`). Lexend était plus technique, Quicksand trop fine à 14 px, Figtree moins « papeterie ».
+Nunito (variable, `@fontsource-variable/nunito`, licence OFL), incluse dans l'application :
+aucune requête externe. Humaniste arrondie, douce sans être enfantine, grande hauteur d'x lisible
+à 13–15 px, accents français complets, chiffres tabulaires (`tabular-nums` sur `body`).
 
 ### Densité
 
@@ -122,8 +121,8 @@ urgente rose bonbon, modérée jaune vanille, faible vert menthe ; statut → à
 lilas, terminée vert menthe), et `paletteStyle(clé)` pose `--tone-bg`, `--tone-line`, `--tone-ink`
 sur l'élément. `TaskCard` et `ChipTag` lisent ces trois propriétés. Dans le planning en mode
 catégorie, la case cache sa pastille de catégorie (`showCategory: false`) : le nom reste dans le nom
-accessible et l'infobulle du titre ; les listes la montrent toujours, sauf quand le groupe la nomme.
-Une tâche terminée n'offre pas « Reporter ».
+accessible et l'infobulle du titre ; les listes la montrent toujours, sauf quand le groupe la
+nomme.
 
 ## Composants
 
@@ -152,6 +151,7 @@ Une tâche terminée n'offre pas « Reporter ».
 | `ToastRegion` + `useToasts().push()` | bandeau « Annuler » après une action réversible |
 | `EmptyState`, `CounterBadge`, `SearchField`, `FilterButton`, `SkeletonBlock` | état vide, compteur, recherche, filtres (point si actifs), chargement |
 | `TaskCard` | une tâche dans une liste ou une demi-journée ; voir ses options ci-dessous |
+| `useProgressiveList(liste)` (`composables/`) | toute liste de cartes qui peut dépasser quelques dizaines : les 30 premières tout de suite, 60 de plus après chaque image jusqu'à la liste entière (ordre, clavier et lecteur d'écran identiques une fois finie) |
 | `CategoryTiles` (`components/categories/`) | cases de catégorie (nom, tâches actives) en grille ; `v-model` : la clé choisie (`aria-pressed`, coche et contour) ; « Sans catégorie » sur fond crème ; `readonly` : cases à regarder, sans bouton ni choix (Paramètres) |
 | `TaskGroupSection`, `PriorityGroupList` (`components/lists/`) | groupe titré de cartes avec compteur ; `empty` : phrase d'un groupe vide qui reste affiché ; `columns` : cartes côte à côte (30 rem au moins, même hauteur par rangée ; Suivis) ; les groupes de priorité passent en trois colonnes qui défilent chacune dès 1056 px de contenu (chaque carte garde ses actions rapides), poignées visibles au survol |
 | `ColorSwatchPicker` (`components/categories/`) | choix d'une des neuf couleurs : boutons ronds en `radiogroup`, coche et nom de la couleur choisie |
@@ -210,7 +210,9 @@ coche et la méta sur la première.
   survol ou au focus, sur un fondu de la couleur de la case, toujours présentes dans le menu
   « Actions : <titre> » ; au repos la méta touche le bord droit, et les actions la couvrent au
   survol, sans décalage ; sous 8rem de contenu (requête de conteneur) et sur écran tactile seul
-  le menu reste, à une place réservée.
+  le menu reste, à une place réservée. Ces actions ne se montent qu'au premier survol ou focus
+  de la carte (tout de suite sur écran tactile) ; d'ici là, des boutons nus de mêmes noms et
+  même ordre tiennent leur place, et le focus qui en atteint un passe au vrai bouton.
 - **Menu** : page courante `aria-current="page"`, en gras sur pastille rose ; tiroir modal (Tab
   piégé, Échap), reste de la page `inert`.
 - **Après une navigation**, le focus va au `h1` (`tabindex="-1"`, sans anneau : un titre, un
@@ -222,13 +224,16 @@ coche et la méta sur la première.
 - Jamais `100vh` : `100dvh` (barre d'adresse mobile).
 - Une section repliée est en `visibility: hidden` (ses contrôles sortent de la tabulation) ; la
   hauteur s'anime par `grid-template-rows: 0fr → 1fr`. Son contenu porte `contain: paint` :
-  sans lui, une section repliée dans une autre allongeait la page au-delà du cadre, et la barre
-  du haut et le menu partaient avec le défilement.
+  sans lui, une section repliée dans une autre allonge la page au-delà du cadre, et la barre du
+  haut et le menu partent avec le défilement.
 - Le document est la seule zone de défilement : barre du haut et menu sont `sticky` dans le
   cadre, dont `main` grandit avec la page (`flex: 1 0 auto`). Une nouvelle page s'ouvre en haut,
   Précédent rend la position quittée (`scrollBehavior` du routeur). Au-dessus de 600 px, la
   gouttière de la barre de défilement reste réservée : une fenêtre qui verrouille le défilement ne
   décale pas la page.
+- `TaskCard` porte `content-visibility: auto` : une carte hors de l'écran n'est ni mise en page
+  ni peinte. Ce confinement coupe ce qui déborde de la carte, sauf la marge du contour de focus
+  (`overflow-clip-margin`) : rien d'autre ne doit dépasser d'une carte.
 - Un panneau flottant dans un conteneur qui défile serait coupé : il passe toujours par
   `useFloating`, jamais en `position: absolute`.
 - Les points de rupture ne peuvent pas être des propriétés CSS : variables Sass.
@@ -297,4 +302,4 @@ coche et la méta sur la première.
 - `components/filters/` : `FiltersPanel` (monté dans `AppShell`, s'ouvre par
   `shellStatus.filtersOpen`), `FilterCheckGroup`, `FilterDateRange`.
 - `useFiltersStore()` : `filters`, `count`, `active`, `apply`, `reset`, `toggle` ; allume
-  `shellStatus.filtersActive`. La recherche (`/recherche?q=`) interroge l'API avec ces filtres.
+  `shellStatus.filtersActive`. La recherche (`/recherche?q=`) applique ces filtres.

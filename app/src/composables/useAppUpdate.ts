@@ -1,5 +1,6 @@
 import { readonly, ref } from 'vue'
 import type { AgendaDesktop } from '@/data/storage/desktop'
+import { desktopBridge } from '@/data/storage/tauri'
 
 const readyVersion = ref<string | null>(null)
 const appVersion = ref<string | null>(null)
@@ -19,7 +20,7 @@ function bind(bridge: AgendaDesktop | undefined): void {
 }
 
 /** A downloaded version waiting for a restart, and the running version (desktop only). */
-export function useAppUpdate(bridge: AgendaDesktop | undefined = window.agendaDesktop) {
+export function useAppUpdate(bridge: AgendaDesktop | undefined = desktopBridge()) {
   bind(bridge)
   return {
     readyVersion: readonly(readyVersion),

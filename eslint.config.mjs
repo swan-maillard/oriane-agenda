@@ -9,7 +9,8 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
-      '**/dist-electron/**',
+      '**/target/**',
+      '**/gen/**',
       '**/dist-desktop/**',
       '**/node_modules/**',
       '**/coverage/**',

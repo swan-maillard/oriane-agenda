@@ -2,34 +2,38 @@
 
 ## Prérequis
 
-Node 24, rien d'autre.
+Node 24. Pour l'application de bureau et le groupe `rust` de la CI : Rust stable (MSVC), avec
+`%USERPROFILE%\.cargo\bin` dans le `PATH` ; pour construire l'installateur, les outils C++ de
+Visual Studio 2022.
 
 ## Commandes
 
-| Commande                                     | Effet                                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------- |
-| `npm ci`                                     | installe les dépendances de tous les espaces de travail                   |
-| `npm run dev`                                | l'interface sur localhost:5173 (`DEV_PORT_OFFSET=n` : 5173+n)             |
-| `npm run build`                              | construit `app/dist` (l'interface)                , autonome             |
-| `npm run format` / `format:check`            | Prettier, jamais à la main                                                |
-| `npm run lint`                               | ESLint (Vue, accessibilité) + conventions du dépôt                        |
-| `npm run typecheck`                          | `vue-tsc` dans chaque espace de travail                                   |
-| `npm test`                                   | tests des scripts et de chaque espace de travail                          |
-| `npm run e2e`                                | parcours Playwright (construit puis lance `vite preview`)                 |
-| `npm run check:changed -- <fichiers>`        | types + tests liés aux fichiers donnés                                    |
-| `npm run ci`                                 | tout, dans l'ordre, arrêt au premier échec                                |
+| Commande                              | Effet                                                              |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `npm ci`                              | installe les dépendances de tous les espaces de travail            |
+| `npm run dev`                         | l'interface sur localhost:5173 (`DEV_PORT_OFFSET=n` : 5173+n)      |
+| `npm run desktop`                     | l'application de bureau en développement (`tauri dev`)             |
+| `npm run build`                       | types puis construction de chaque espace de travail (`app/dist`)   |
+| `npm run format` / `format:check`     | Prettier, jamais à la main                                         |
+| `npm run lint`                        | ESLint (Vue, accessibilité) + conventions du dépôt                 |
+| `npm run typecheck`                   | `vue-tsc` / `tsc` dans chaque espace de travail                    |
+| `npm test`                            | tests des scripts et de chaque espace de travail                   |
+| `npm run test:desktop`                | `cargo test` de la crate `agenda-storage`                          |
+| `npm run e2e`                         | parcours Playwright (construit puis lance `vite preview`)          |
+| `npm run perf -w app`                 | temps de réponse sur un an de données ([tests](tests.md#lancer))   |
+| `npm run check:changed -- <fichiers>` | types + tests liés aux fichiers donnés                             |
+| `npm run package`                     | l'installateur, non signé, dans `dist-desktop/`                    |
+| `npm run release`                     | publie une version ([procédure](../operations/release.md))         |
+| `npm run ci`                          | tout, en quatre groupes parallèles, chacun arrêté à son premier échec |
 
-`npm run dev` s'arrête avec Ctrl+C (les deux serveurs). Sous Windows, l'arrêter avant `npm ci`.
+Sous Windows, arrêter `npm run dev` (Ctrl+C) avant `npm ci`.
 
-## Branches et worktrees
+## Commits
 
-Un sujet, une branche `feat/v1-<sujet>`, un commit par changement logique. Les agents travaillent
-dans `.claude/worktrees/<sujet>`, partent du commit nommé par leur brief et installent leurs
-dépendances pour de vrai. `main` reçoit une branche en un seul commit regroupé, après CI verte.
-
-Message de commit : `type(scope): résumé` en français, au présent, 72 caractères au plus, sans
-ligne `Co-Authored-By`. Types : `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `style`,
-`build`, `ci`, `chore`, `revert` ; `!` après le type pour un changement incompatible.
+Message : `type(scope): résumé` en français, au présent, 72 caractères au plus, sans ligne
+`Co-Authored-By`. Types : `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `style`, `build`,
+`ci`, `chore`, `revert` ; `!` après le type pour un changement incompatible. `main` reçoit une
+branche en un seul commit regroupé, après CI verte.
 
 ## Hooks (husky)
 
@@ -46,8 +50,17 @@ valides. `node scripts/checks/conventions.mjs [fichiers]` les lance à la main.
 
 ## Ce que lance `npm run ci`
 
-1. `format:check`, 2. `lint`, 3. `typecheck`, 4. `npm test` (couverture du domaine incluse),
-5. `build`, 6. `e2e`.
+Quatre groupes, lancés côte à côte (`node scripts/ci.mjs <groupe>` en lance un seul) :
 
-GitHub Actions lance la même commande sur chaque pull request (Ubuntu, Node 24). Reproduire un échec
-en local, jamais par une nouvelle exécution.
+- `static` : `format:check`, `lint`, `typecheck` ;
+- `unit` : `npm test` (couverture du domaine incluse) ;
+- `e2e` : `build:bundles` (l'interface, sans le contrôle des types déjà fait par `static`), puis
+  `e2e` sur ce build (`E2E_PREBUILT=1`) ;
+- `rust` : `cargo fmt`, `clippy` et `cargo test` de la crate `agenda-storage` (sans Tauri ni
+  WebView).
+
+GitHub Actions lance chaque groupe dans son propre job sur chaque pull request (Ubuntu, Node 24) :
+la durée est celle du plus lent. Installation sans scripts (`--ignore-scripts`) ni Husky ;
+`node_modules` (clé : `package-lock.json`) et la compilation Rust viennent d'un cache. Les tests
+du navigateur utilisent le Chrome de la machine (`E2E_CHANNEL=chrome`) au lieu de télécharger
+Chromium. Reproduire un échec en local, jamais par une nouvelle exécution.

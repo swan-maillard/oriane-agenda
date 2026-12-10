@@ -7,16 +7,15 @@ passer la plupart des petits défauts (un texte coupé, deux éléments qui se c
 recette **mesure d'abord, regarde ensuite, et regarde zoomé**, case par case, contre une liste
 écrite. Une case n'est faite qu'une fois vue.
 
-Elle se lance avant de replier une branche qui touche l'interface, et à tout moment ;
-sa sonde est `scripts/ui/layout-probe.js`.
+Elle se lance avant de replier une branche qui touche l'interface, et à tout moment.
 
 ## 1. La matrice, avant de rien lancer
 
 - **Pages** : chaque route que le changement touche, et ses pages sœurs pour comparer.
 - **États** de chaque page : par défaut, chargement, vide, erreur, trop long (un nom, un titre,
   un message), nombreux (30 éléments), chaque fenêtre et panneau ouverts, le focus à chaque étape
-  du parcours, les contrôles désactivés et occupés. Un état que l'API ne donne pas facilement est
-  simulé dans le client.
+  du parcours, les contrôles désactivés et occupés. Un état que les données ne donnent pas
+  facilement est simulé dans le client.
 - **Tailles** : 320 × 640, 390 × 844, 820 × 1180, 1440 × 900, et 844 × 390 (un téléphone
   couché) ; plus un balayage des largeurs de 320 à 1440 par pas de 8 px pour les états
   principaux : certaines cassures n'existent qu'entre deux largeurs testées.
@@ -25,7 +24,7 @@ sa sonde est `scripts/ui/layout-probe.js`.
 
 ## 2. Mesurer chaque case
 
-Une sonde dans la page relève ce que le DOM sait : défilement horizontal, texte `undefined` ou
+Un script lancé dans la page relève ce que le DOM sait : défilement horizontal, texte `undefined` ou
 `NaN`, image cassée, contenu hors de l'écran ou de sa boîte, texte coupé, libellé court sur deux
 lignes, icône séparée de son libellé, élément seul en fin de rangée, éléments qui se chevauchent
 ou se couvrent, barres fixes et leur écart au bord, défilements imbriqués, contrôle inatteignable,
@@ -74,8 +73,7 @@ raison ; une piste écartée deux fois pour la même raison devient une exclusio
   texte de WCAG 1.4.12 casse la mise en page.
 - Un texte hors du ton et du glossaire, ou un libellé qui ne nomme pas son action : il va à
   l'utilisateur (`docs/technical/writing.md`), jamais tranché seul.
-- Dans le code : une hauteur pleine en `100vh`, une barre fixe sans `env(safe-area-inset-*)`, une
-  fenêtre sans `overscroll-behavior`.
+- Dans le code : les [pièges CSS](../technical/design-system.md#pièges-css) du système de design.
 
 ## 6. Noter, corriger, revoir
 
@@ -91,7 +89,7 @@ raison ; une piste écartée deux fois pour la même raison devient une exclusio
 
 ## 7. Ce que la recette ne voit pas
 
-Chrome sur ordinateur n'a ni clavier virtuel, ni barre d'outils mobile, ni zones sûres, ni vrai
-toucher, ni lecteur d'écran. Ces cas restent à l'humain : un vrai iPhone et un vrai Android,
-VoiceOver ou NVDA, notés dans le plan comme vérifications à la main.
+Chrome n'est pas la WebView2 de l'application installée et n'a ni vrai toucher ni lecteur
+d'écran. Ces cas restent à l'humain : l'application installée sous Windows et NVDA, notés dans le
+plan comme vérifications à la main.
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { prepareSearch } from '@oriane/domain'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMediaQuery } from './useMediaQuery'
@@ -7,6 +8,7 @@ import ToastRegion from '@/components/ui/ToastRegion.vue'
 import AppSidebar from './AppSidebar.vue'
 import TopBar from './TopBar.vue'
 import { useNewTask } from './useShellPrefs'
+import { useDataStore } from '@/stores/data'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,8 +44,24 @@ function onShortcut(event: KeyboardEvent) {
   newTask.request()
 }
 
-onMounted(() => document.addEventListener('keydown', onShortcut))
-onBeforeUnmount(() => document.removeEventListener('keydown', onShortcut))
+// The first search would otherwise normalise every task and comment while she waits; cached
+// by identity, it costs nothing once done.
+const data = useDataStore()
+const prepare = () => prepareSearch(data.tasks, data.events)
+function onFocusIn(event: FocusEvent) {
+  if ((event.target as HTMLElement | null)?.closest?.('[role="search"]')) prepare()
+}
+let idle = 0
+onMounted(() => {
+  document.addEventListener('keydown', onShortcut)
+  document.addEventListener('focusin', onFocusIn)
+  idle = window.setTimeout(() => window.requestIdleCallback?.(prepare), 2000)
+})
+onBeforeUnmount(() => {
+  window.clearTimeout(idle)
+  document.removeEventListener('focusin', onFocusIn)
+  document.removeEventListener('keydown', onShortcut)
+})
 </script>
 
 <template>

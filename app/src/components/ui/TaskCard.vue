@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { BellRing, CalendarArrowUp, Eye, PanelRightOpen, RotateCcw } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import {
   paletteStyle,
   type PaletteKey,
@@ -70,6 +70,39 @@ const menu = computed<MenuItem[]>(() => [
   ...props.moreItems,
 ])
 
+// Quick actions, also in the menu; the « Rouvrir » one is `complete(false)`.
+const quick = computed(() => {
+  const out = done.value ? [] : [{ id: 'postpone', label: 'Reporter', icon: CalendarArrowUp }]
+  if (props.status === 'follow')
+    out.push({ id: 'reminder', label: 'Relance effectuée', icon: BellRing })
+  else if (props.status === 'todo') out.push({ id: 'follow', label: 'Suivre', icon: Eye })
+  else if (done.value) out.push({ id: 'reopen', label: 'Rouvrir', icon: RotateCcw })
+  return out
+})
+
+// The actions mount on the card's first hover or focus (always on touch screens); until then,
+// plain buttons with the same names hold their place in the tab order and accessibility tree.
+const armed = ref(typeof matchMedia === 'function' && matchMedia('(hover: none)').matches)
+const actions = useTemplateRef<HTMLElement>('actions')
+
+async function arm(stub?: number) {
+  if (armed.value) return
+  armed.value = true
+  if (stub === undefined) return
+  await nextTick()
+  return actions.value?.querySelectorAll('button')[stub]
+}
+
+async function onFocusIn(event: FocusEvent) {
+  const stub = (event.target as HTMLElement).dataset.stub
+  ;(await arm(stub === undefined ? undefined : Number(stub)))?.focus()
+}
+
+function runQuick(id: string) {
+  if (id === 'reopen') emit('complete', false)
+  else emit(id as 'postpone')
+}
+
 function onMenu(id: string) {
   if (id === 'open' || id === 'postpone' || id === 'follow' || id === 'reminder') emit(id as 'open')
   else emit('more', id)
@@ -86,6 +119,8 @@ function onMenu(id: string) {
     }"
     :style="paletteStyle(colorKey)"
     :draggable="draggable || undefined"
+    @pointerenter="arm()"
+    @focusin="onFocusIn"
   >
     <CheckboxRound
       class="task-card__check"
@@ -124,40 +159,38 @@ function onMenu(id: string) {
       </div>
       <p v-if="note" class="task-card__note compact-hidden">{{ note }}</p>
     </div>
-    <div class="task-card__actions">
-      <IconButton
-        v-if="!done"
-        class="task-card__quick"
-        size="sm"
-        :icon="CalendarArrowUp"
-        label="Reporter"
-        @click="emit('postpone')"
-      />
-      <IconButton
-        v-if="status === 'follow'"
-        class="task-card__quick"
-        size="sm"
-        :icon="BellRing"
-        label="Relance effectuée"
-        @click="emit('reminder')"
-      />
-      <IconButton
-        v-else-if="status === 'todo'"
-        class="task-card__quick"
-        size="sm"
-        :icon="Eye"
-        label="Suivre"
-        @click="emit('follow')"
-      />
-      <IconButton
-        v-else-if="done"
-        class="task-card__quick"
-        size="sm"
-        :icon="RotateCcw"
-        label="Rouvrir"
-        @click="emit('complete', false)"
-      />
-      <PopoverMenu :label="`Actions : ${title}`" :items="menu" @select="onMenu" />
+    <div ref="actions" class="task-card__actions">
+      <template v-if="armed">
+        <IconButton
+          v-for="action in quick"
+          :key="action.id"
+          class="task-card__quick"
+          size="sm"
+          :icon="action.icon"
+          :label="action.label"
+          @click="runQuick(action.id)"
+        />
+        <PopoverMenu :label="`Actions : ${title}`" :items="menu" @select="onMenu" />
+      </template>
+      <template v-else>
+        <button
+          v-for="(action, index) in quick"
+          :key="action.id"
+          type="button"
+          class="task-card__quick"
+          :aria-label="action.label"
+          :data-stub="index"
+          @click="arm(index).then((b) => b?.click())"
+        ></button>
+        <button
+          type="button"
+          :aria-label="`Actions : ${title}`"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          :data-stub="quick.length"
+          @click="arm(quick.length).then((b) => b?.click())"
+        ></button>
+      </template>
     </div>
   </article>
 </template>
@@ -171,6 +204,10 @@ function onMenu(id: string) {
 
   position: relative;
   container-type: inline-size;
+  // Off-screen cards skip layout and paint (long lists); the margin keeps the focus ring.
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--task-card-line);
+  overflow-clip-margin: calc(var(--focus-width) + var(--focus-offset));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
