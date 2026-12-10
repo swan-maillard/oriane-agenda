@@ -1,0 +1,67 @@
+// The only place raw colours live. Ratios measured against each background: design-system.md.
+:root {
+  // Palette §11.2 (authoritative).
+  --color-background: #fffdf5;
+  --color-sidebar: #fbf3ee;
+  --color-primary: #f6cfe0;
+  --color-text: #51464a;
+
+  --pastel-rose-petale: #fce3eb;
+  --pastel-rose-bonbon: #f9d5e4;
+  --pastel-lilas: #eee3fc;
+  --pastel-bleu-ciel: #ddeffc;
+  --pastel-bleu-glacier: #e1f5f8;
+  --pastel-vert-menthe: #dff5e5;
+  --pastel-vert-pomme: #ecf5d6;
+  --pastel-jaune-vanille: #fff3c9;
+  --pastel-orange-abricot: #ffe5d0;
+  --pastel-neutre: #fffefa; // no category, in category mode: plain paper with a fine edge
+
+  // Ink: same hue, deeper, ≥ 3:1 on its pastel and on cream (icons, borders, selection).
+  --ink-primary: #b24d78;
+  --ink-rose-petale: #bf6381;
+  --ink-rose-bonbon: #bb5881;
+  --ink-lilas: #946ec4;
+  --ink-bleu-ciel: #4c89b6;
+  --ink-bleu-glacier: #40919e;
+  --ink-vert-menthe: #3d9656;
+  --ink-vert-pomme: #5a9440;
+  --ink-jaune-vanille: #a8741c;
+  --ink-orange-abricot: #b66f3a;
+  --ink-neutre: #756a6e;
+
+  // Line: same hue, ~1.25:1 on its pastel; decorative edges only.
+  --line-rose-petale: #f1c6d4;
+  --line-rose-bonbon: #edb8ce;
+  --line-lilas: #dac8f1;
+  --line-bleu-ciel: #bad8ee;
+  --line-bleu-glacier: #abe2ea;
+  --line-vert-menthe: #abe5bb;
+  --line-vert-pomme: #cae28d;
+  --line-jaune-vanille: #e9daa7;
+  --line-orange-abricot: #eccbb1;
+  --line-neutre: #e0d6d2;
+
+  // Derived neutrals.
+  --color-text-muted: #66585e; // ≥ 4.78:1 on every pastel, 6.6:1 on cream
+  --color-surface: var(--color-background);
+  --color-surface-raised: #fffefa; // cards on the sidebar, menus; never pure white
+  --color-hairline: #efe3dc; // decorative separators
+  --color-border-control: #9c8590; // field edges, 3.34:1 on cream, 3.1:1 on sidebar
+  --color-focus: #a8467a; // focus ring, ≥ 3.9:1 on every background
+  --color-selected: var(--pastel-rose-petale);
+  --color-hover: rgb(81 70 74 / 6%);
+  --color-pressed: rgb(81 70 74 / 10%);
+  --color-backdrop: rgb(81 70 74 / 24%);
+  --color-selection: #f9d5e4;
+
+  --color-primary-hover: #f2c0d6; // text 5.72:1
+  --color-primary-pressed: #ecb2cb; // text 5.07:1
+
+  // Alerts: pastel red outline (overdue deadline, §9.5) and its icon ink.
+  --color-danger-soft: #fbe4e6;
+  --color-danger-line: #eba7ae;
+  --color-danger-ink: #b4505a; // 4.87:1 on cream, ≥ 3.5:1 on pastels (icons only)
+
+  --shadow-color: rgb(120 80 95 / 8%);
+}

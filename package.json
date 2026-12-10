@@ -1,0 +1,51 @@
+{
+  "name": "oriane-agenda",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "app",
+    "desktop",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "dev": "node scripts/dev.mjs",
+    "desktop": "npm run build -w app && npm run build -w desktop && npm start -w desktop",
+    "package": "npm run build -w app && npm run package -w desktop",
+    "release": "npm run build -w app && npm run release -w desktop",
+    "e2e:desktop": "npm run build -w app && npm run build -w desktop && npm run e2e:desktop -w desktop",
+    "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && node scripts/checks/conventions.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run --root scripts && npm run test --workspaces --if-present",
+    "e2e": "npm run e2e --workspaces --if-present",
+    "check:changed": "node scripts/check-changed.mjs",
+    "ci": "node scripts/ci.mjs"
+  },
+  "lint-staged": {
+    "*.{js,mjs,ts,vue}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,scss,css,html,yml}": "prettier --write"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}

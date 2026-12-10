@@ -1,55 +1,62 @@
 # Architecture
 
-Une application installée sur l'ordinateur de travail : un serveur local (PHP + MySQL) sert l'API
-et l'application web, que le navigateur installe comme application (PWA, fenêtre à part, sans
-barre d'adresse). Rien ne passe par Internet ; Internet ne sert qu'à ouvrir les liens des
-ressources et à joindre l'espace de sauvegarde distant quand c'est un partage réseau.
+Une application de bureau Electron pour Windows, installée par utilisateur : l'interface Vue
+calcule avec les règles du domaine et garde tout dans un fichier JSON sur l'ordinateur. Seul le
+processus principal touche Internet, pour télécharger les mises à jour depuis GitHub Releases. Le
+pourquoi : [fichier local](../decisions/2026-12-10-desktop-app-local-file.md),
+[mises à jour](../decisions/2026-12-10-auto-updates.md).
 
 ```
-app/ (Vue, PWA)  ──/api──▶  api/ (PHP, Slim)  ──PDO──▶  MySQL
-   │                            │
-   └─ packages/domain (TS)      └─ sauvegardes chiffrées : var/backups + dossier externe
+desktop/ (Electron, processus principal)  ── IPC étroit ──  app/ (Vue, Pinia)
+  lit et écrit le fichier, copies, dossiers                   packages/domain (TS)
+  %APPDATA%\Agenda d'Oriane\agenda.json
+  Documents\Agenda d'Oriane\Sauvegardes\agenda-AAAA-MM-JJ.json
 ```
 
 ## Les briques
 
 | Brique | Rôle | Où |
 |---|---|---|
-| `packages/domain` | toutes les règles métier, en fonctions pures testées : jours travaillés et fériés, retards et report visuel, récurrences, tris, bilan, événements d'historique | TypeScript, sans dépendance à Vue |
-| `app/` | l'interface : écrans, fenêtres, glisser-déposer, verrouillage ; état en mémoire (Pinia), écritures optimistes, file d'attente persistée | Vue 3.5, Vite, Pinia, vue-router |
-| `api/` | persistance, validation, idempotence, authentification par code PIN, recherche, sauvegardes | PHP 8.3, Slim 4, PDO |
-| MySQL | la source de vérité | MySQL 8.4, base locale du poste |
+| `packages/domain` | toutes les règles métier, en fonctions pures testées | TypeScript, sans Vue |
+| `app/` | l'interface ; tout l'état en mémoire (Pinia), chargé au démarrage ; verrou par code PIN | Vue 3.5, Vite, Pinia |
+| `desktop/` | la fenêtre, et une petite API exposée par `preload` : lire, écrire, copier, lister, ouvrir un dossier ([détail](desktop.md)) | Electron |
+
+Dans un navigateur (développement, tests de bout en bout), le même stockage passe par
+`localStorage` ; dans les tests unitaires, par la mémoire.
 
 ## Le flux des données
 
-1. À l'ouverture : écran du code PIN → `POST /auth/login` → `GET /bootstrap` charge l'état dans
-   Pinia. Le domaine matérialise les occurrences de récurrence échues (jusqu'à aujourd'hui) et écrit
-   l'instantané des semaines closes.
-2. Une action (terminer, reporter, glisser…) : le domaine calcule la nouvelle tâche et ses
-   événements, Pinia l'applique aussitôt (écran à jour en moins de 100 ms), la commande part dans
-   la file d'attente (`IndexedDB`), envoyée à `POST /commands`. Une commande échouée par le réseau
-   est rejouée (elle est idempotente) ; refusée par l'API, elle est annulée à l'écran avec un
-   message.
-3. Les vues lisent Pinia et les sélecteurs du domaine. La recherche et les tâches terminées
-   anciennes interrogent l'API.
-4. Annuler : la commande inverse est envoyée et les événements de l'action marqués `undone`.
+1. **Démarrage** : le fichier est lu en entier dans Pinia, puis l'écran de code PIN s'affiche.
+   Les occurrences de récurrence échues sont créées. S'il n'y a pas de copie du jour, une copie
+   est faite.
+2. **Une action** : le domaine calcule la tâche et ses événements, Pinia l'applique, le fichier
+   est réécrit (300 ms après le dernier changement, puis à la fermeture). Écriture dans
+   `agenda.json.tmp` puis renommage : une coupure ne laisse jamais un fichier à moitié écrit ;
+   la version précédente reste dans `agenda.json.bak`.
+3. **Lecture, recherche, bilan** : sur l'état en mémoire, avec les sélecteurs du domaine.
+4. **Annuler** : l'état d'avant revient, les événements de l'action sont marqués `undone`.
 
 ## Sécurité
 
-- Code PIN haché en Argon2id côté serveur ; attente croissante après 5 échecs ; session par cookie
-  `HttpOnly`, `SameSite=Strict`, l'API n'écoute que `127.0.0.1`.
-- Verrouillage après inactivité (15 minutes par défaut) : l'état en mémoire est vidé, la session
-  fermée.
-- Code de secours (montré une fois à la création du PIN) : remplace le PIN oublié et ouvre une
-  sauvegarde sur un autre ordinateur.
-- Sauvegardes chiffrées (libsodium, clé dérivée du code de secours) : une copie hors du poste ne
-  se lit pas sans lui.
-- La session Windows et le chiffrement du disque (BitLocker) du poste protègent la base MySQL ;
-  la [doc d'exploitation](../operations/install.md) le rappelle.
+- Code PIN de 4 à 8 chiffres, haché (PBKDF2-SHA-256 avec sel) dans le fichier ; verrouillage
+  au démarrage et après 15 minutes d'inactivité (réglable, désactivable).
+- Code de secours montré une fois à la création du PIN, haché de même ; il remplace un PIN
+  oublié.
+- Le fichier n'est pas chiffré (décision de la propriétaire) : le PIN protège l'application.
+- La fenêtre n'a ni Node ni accès réseau : `contextIsolation`, `sandbox`, aucune navigation hors
+  de l'application ; les liens externes s'ouvrent dans le navigateur.
+- Mises à jour : `electron-updater`, dans le processus principal seulement, sur sa propre session
+  qui n'accepte que `https` vers `github.com`, `objects.githubusercontent.com` et
+  `release-assets.githubusercontent.com`. L'installateur téléchargé est vérifié par son sha512
+  (`latest.yml`) ; il n'est pas signé.
+- Un fichier d'une version plus ancienne est copié tel quel
+  (`agenda-avant-mise-a-jour-AAAA-MM-JJ-HHmm.json`, jamais effacé) avant d'être converti.
 
 ## Ce qui casse facilement
 
 - Le fuseau : une date de calendrier n'est jamais un instant ; « aujourd'hui » vient de
-  `today()` du domaine, jamais de `new Date().toISOString()`.
-- L'idempotence : chaque commande garde son `id` quand elle est rejouée.
+  `todayIn()` du domaine.
 - Les occurrences : leur id est un UUID v5 ; un autre calcul crée des doublons.
+- L'écriture : toujours par fichier temporaire puis renommage ; une écriture à la fermeture
+  doit finir avant que la fenêtre se ferme.
+- Le format du fichier porte un `version` : un changement de forme ajoute une migration.

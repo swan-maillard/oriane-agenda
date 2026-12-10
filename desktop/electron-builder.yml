@@ -1,0 +1,41 @@
+appId: fr.oriane.agenda
+productName: Agenda d'Oriane
+# The version in the name lets electron-updater find the previous blockmap (partial download).
+artifactName: Agenda-Oriane-Setup-${version}.${ext}
+directories:
+  output: ../dist-desktop
+  buildResources: build
+files:
+  - dist-electron/**
+  - package.json
+asar: true
+compression: maximum
+electronLanguages:
+  - fr
+  - en-US
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+# Per-user installer: no admin rights, %LOCALAPPDATA%\Programs; electron-updater needs it.
+nsis:
+  oneClick: true
+  perMachine: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+publish:
+  provider: github
+  owner: swan-maillard
+  repo: oriane-agenda
+  releaseType: release
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false

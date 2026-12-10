@@ -1,0 +1,11 @@
+docs/references
+specs.md
+dist
+node_modules
+coverage
+.local
+package-lock.json
+.claude
+playwright-report
+test-results
+*.md

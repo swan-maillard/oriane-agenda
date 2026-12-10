@@ -1,0 +1,6 @@
+// Media queries cannot read custom properties: breakpoints are Sass variables.
+// Use: @use '@/styles/tokens/breakpoints' as bp; @media (max-width: bp.$sidebar-drawer) {…}
+$phone-narrow: 360px; // narrowest phones: segmented controls tighten their padding
+$sheet: 600px; // under it, dialogs become bottom sheets
+$sidebar-drawer: 900px; // under it, the sidebar becomes a drawer
+$wide: 1200px;

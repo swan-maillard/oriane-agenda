@@ -1,0 +1,2 @@
+npx lint-staged
+git diff --cached --name-only --diff-filter=ACM -z | xargs -0 node scripts/checks/conventions.mjs

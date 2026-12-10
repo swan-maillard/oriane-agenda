@@ -7,9 +7,6 @@ playwright-report/
 .local/
 .env.local
 .env.*.local
-api/vendor/
-api/var/
-api/.phpunit.cache/
 .claude/worktrees/
 .claude/owner-mode
 .claude/settings.local.json

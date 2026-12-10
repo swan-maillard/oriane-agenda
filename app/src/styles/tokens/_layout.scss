@@ -1,0 +1,82 @@
+:root {
+  // Spacing: 4 px steps.
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+
+  --border-thin: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  --shadow-card: 0 1px 2px var(--shadow-color);
+  --shadow-raised: 0 4px 16px var(--shadow-color), 0 1px 2px var(--shadow-color);
+  --shadow-overlay: 0 12px 40px var(--shadow-color), 0 2px 6px var(--shadow-color);
+
+  --z-sticky: 10;
+  --z-sidebar: 20;
+  --z-popover: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --sidebar-width: 15rem;
+  --sidebar-width-collapsed: 4.25rem;
+  --topbar-height: 4rem;
+  --page-max-width: 75rem; // list pages at 1440: use the width, never a full-bleed line
+  --target-min: 1.5rem;
+  --checkbox-size: 1.375rem;
+  --control-height: 2.5rem;
+  --control-height-sm: 2rem;
+
+  // Density (normal); `.density-compact` on the root (or a wrapper) tightens them.
+  --density-card-padding-y: var(--space-2);
+  --density-card-padding-x: var(--space-3);
+  --density-card-gap: var(--space-2);
+  --density-card-radius: var(--radius-lg);
+  --density-card-font-size: var(--font-size-md);
+  --density-card-title-lines: none; // never clamped in normal density
+  --density-card-flow: column; // title above its meta line, or beside it
+  --density-card-meta-wrap: wrap;
+  --density-card-meta-height: 0; // the meta line takes its content's height
+  --density-stack-gap: var(--space-2);
+  --density-badge-pad: var(--space-2);
+  --density-row-pad: var(--space-2); // half-day rows and day headers of the planning
+}
+
+:root.density-compact,
+.density-compact {
+  --density-card-padding-y: var(--space-1);
+  --density-card-padding-x: var(--space-2);
+  --density-card-gap: 0.375rem;
+  --density-card-radius: var(--radius-sm);
+  --density-card-font-size: var(--font-size-sm);
+  --density-card-title-lines: 2;
+  --density-card-flow: row;
+  --density-card-meta-wrap: nowrap;
+  --density-card-meta-height: var(--target-min); // beside the title: its first line's height
+  --density-stack-gap: 0.375rem; // apart enough to read as separate lines
+  --density-badge-pad: var(--space-1);
+  --density-row-pad: var(--space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
